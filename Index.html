@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <style>
+    :root {
+      --bg: #f4f6f8; --card: #fff; --text: #1d2733; --muted: #5f6b7a;
+      --accent: #1f6feb; --accent-hover: #1858c4; --ok: #1a7f37; --err: #c62828; --border: #d5dbe2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      padding: 24px 16px; font-family: system-ui, "Segoe UI", Arial, sans-serif;
+      background: var(--bg); color: var(--text);
+    }
+    .card {
+      width: 100%; max-width: 420px; background: var(--card); border-radius: 14px;
+      padding: 32px 28px; box-shadow: 0 4px 20px rgba(0,0,0,.07);
+    }
+    h1 { margin: 0 0 6px; font-size: 1.6rem; }
+    .sub { margin: 0 0 24px; color: var(--muted); }
+    label { display: block; font-weight: 600; margin-bottom: 6px; }
+    input {
+      width: 100%; font: inherit; padding: 12px 14px; border: 1px solid var(--border);
+      border-radius: 8px; margin-bottom: 18px;
+    }
+    input:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
+    button {
+      width: 100%; font: inherit; font-weight: 600; font-size: 1.05rem; padding: 13px;
+      border: 0; border-radius: 8px; background: var(--accent); color: #fff; cursor: pointer;
+    }
+    button:hover { background: var(--accent-hover); }
+    button:disabled { opacity: .6; cursor: wait; }
+    .msg { margin-top: 16px; min-height: 1.4em; font-weight: 600; text-align: center; }
+    .msg.ok { color: var(--ok); }
+    .msg.err { color: var(--err); }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>🚗 רישום נסיעה</h1>
+    <p class="sub">מלאו שם ויעד ולחצו "שלח".</p>
+    <form id="tripForm" novalidate>
+      <label for="name">שם</label>
+      <input id="name" type="text" autocomplete="name" maxlength="100" required>
+      <label for="destination">יעד הנסיעה</label>
+      <input id="destination" type="text" maxlength="200" required>
+      <button type="submit" id="submitBtn">שלח</button>
+      <div class="msg" id="msg" role="status" aria-live="polite"></div>
+    </form>
+  </main>
+
+  <script>
+    const form = document.getElementById('tripForm');
+    const btn = document.getElementById('submitBtn');
+    const msg = document.getElementById('msg');
+    const nameInput = document.getElementById('name');
+    const destInput = document.getElementById('destination');
+
+    try { nameInput.value = localStorage.getItem('driverName') || ''; } catch (e) {}
+
+    function show(text, cls) {
+      msg.textContent = text;
+      msg.className = 'msg ' + (cls || '');
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = nameInput.value.trim();
+      const destination = destInput.value.trim();
+      if (!name || !destination) { show('יש למלא שם ויעד', 'err'); return; }
+
+      btn.disabled = true;
+      show('שולח...');
+      google.script.run
+        .withSuccessHandler((time) => {
+          try { localStorage.setItem('driverName', name); } catch (e) {}
+          destInput.value = '';
+          show('✔ הנסיעה נרשמה (' + time + '). נסיעה טובה!', 'ok');
+          btn.disabled = false;
+        })
+        .withFailureHandler((err) => {
+          console.error(err);
+          show('השליחה נכשלה, נסו שוב', 'err');
+          btn.disabled = false;
+        })
+        .addTrip(name, destination);
+    });
+  </script>
+</body>
+</html>
