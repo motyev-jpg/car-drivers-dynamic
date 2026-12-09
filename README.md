@@ -1,5 +1,7 @@
 # רישום נסיעות ברכב: גרסה דינמית
 
+**הדף:** https://script.google.com/macros/s/AKfycbyCM0W4qMy372IJe3j7QSkGfxvJ2RGe9BuAYi_65gkQYbUYtBQ57-0W6VLOGf392vqf/exec
+
 בגרסה הזו Google Apps Script מגיש את הדף עצמו (HtmlService) וכותב לגיליון **"רישום נסיעות - דינמי"** בתיקיית ה-Drive. אין דף סטטי, אין CORS ואין URL שצריך להדביק בקוד.
 
 ```
